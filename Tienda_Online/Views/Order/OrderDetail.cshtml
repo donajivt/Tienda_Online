@@ -1,0 +1,88 @@
+﻿@model TiendaOnline.Models.Dto.OrderHeaderDto
+
+@{
+    ViewData["Title"] = "Mi Carrito";
+}
+
+<div class="container py-5">
+    <!-- Título -->
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">🛒 Mi Carrito</h1>
+        <p class="text-muted">Revisa tus productos antes de confirmar la compra</p>
+    </div>
+
+    <!-- Datos del cliente -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-4">Datos del Cliente</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Nombre</label>
+                    <input type="text" class="form-control" value="@Model.Name" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Phone</label>
+                    <input type="text" class="form-control" value="@Model.Phone" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Email</label>
+                    <input type="email" class="form-control" value="@Model.Email" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Status</label>
+                    <input type="text" class="form-control" value="@Model.Status" readonly />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de productos -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-4">Productos en el Carrito</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Imagen</th>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Precio</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderDetailsDto)
+                        {
+                            <tr>
+                                <td>
+                                    <img src="@item.ProductDto.ImageUrl" class="img-thumbnail" style="width: 80px; height: 80px; object-fit: cover;" />
+                                </td>
+                                <td>@item.ProductName</td>
+                                <td>@item.Count</td>
+                                <td>$@item.Price.ToString("N2")</td>
+                                <td>$@(item.Price * item.Count)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Totales y botón -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body text-end">
+            @if (!string.IsNullOrEmpty(Model.CouponCode))
+            {
+                <p class="mb-1 text-success">
+                    Cupón aplicado: <strong>@Model.CouponCode</strong>
+                </p>
+            }
+            <h4 class="fw-bold">Total: $@Model.OrderTotal.ToString("N2")</h4>
+            <button class="btn btn-primary btn-lg mt-3">
+                Confirmar Compra
+            </button>
+        </div>
+    </div>
+</div>

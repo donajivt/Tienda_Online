@@ -1,0 +1,99 @@
+﻿@model TiendaOnline.Models.Dto.CartDto
+
+<form method="post" asp-action="Checkout" asp-controller="Cart">
+    <input asp-for="CartHeaderDto.UserId" type="hidden" />
+    <input asp-for="CartHeaderDto.CartHeaderId" type="hidden" />
+    <input asp-for="CartHeaderDto.CouponCode" type="hidden" />
+    <input asp-for="CartHeaderDto.Discount" type="hidden" />
+    <input asp-for="CartHeaderDto.CartTotal" type="hidden" />
+
+    <div class="border mt-2 p-4 rounded shadow-lg bg-body-tertiary">
+        <div class="container row">
+            <div class="col-md-7 col-12">
+                <span style="font-size:25px;" class="title-orange mb-2">Resumen de Orden de Compra</span>
+            </div>
+            <div class="col-md-5 col-12">
+                <a asp-action="CartIndex" asp-controller="Cart" class="btn btn-outline-warning form-control">Regresar al Carrito</a>
+            </div>
+        </div>
+        <hr />
+        <div class="col-7">
+            <div class="row pt-2">
+                <div class="col-12 py-2">
+                    <input asp-for="CartHeaderDto.Name" placeholder="Nombre..." class="form-control" />
+                    <span asp-validation-for="CartHeaderDto.Name" class="text-danger"></span>
+                </div>
+                <div class="col-12 py-2">
+                    <input asp-for="CartHeaderDto.LastName" placeholder="Apellido..." class="form-control" />
+                    <span asp-validation-for="CartHeaderDto.LastName" class="text-danger"></span>
+                </div>
+                <div class="col-12 py-2">
+                    <input asp-for="CartHeaderDto.Email" placeholder="Email..." class="form-control" />
+                    <span asp-validation-for="CartHeaderDto.Email" class="text-danger"></span>
+                </div>
+                <div class="col-12 py-2">
+                    <input asp-for="CartHeaderDto.Phone" placeholder="Teléfono..." class="form-control" />
+                    <span asp-validation-for="CartHeaderDto.Phone" class="text-danger"></span>
+                </div>
+                <div class="col-12 pt-2">
+                    <label class="col-form-label">
+                        El pedido estará listo 30 minutos después de realizarlo. Si el proveedor no tiene stock, estará listo al día siguiente.
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-5">
+            <div class="card mt-2">
+                <div class="card-body">
+                    <div class="d-none d-lg-block">
+                        <div class="row text-danger">
+                            <div class="col-6">Detalles del Producto</div>
+                            <div class="col-3">Precio</div>
+                            <div class="col-3">Cantidad</div>
+                        </div>
+                    </div>
+                    <hr />
+                    @foreach (var cartObj in Model.CartDetailsDtos)
+                    {
+                        <div class="row h-100">
+                            <div class="col-6">
+                                <span class="roboto-light-300" style="font-size:20px;">@cartObj.ProductDto.Name</span>
+                            </div>
+                            <div class="col-3" style="font-size:11px;">
+                                <span>@cartObj.ProductDto.Price.ToString("c")</span>
+                            </div>
+                            <div class="col-3" style="font-size:11px;">
+                                <span>@cartObj.Count</span>
+                            </div>
+                        </div>
+                        <hr />
+                    }
+                    <div class="row">
+                        <div class="col-12 text-center text-danger">
+                            Total: @Model.CartHeaderDto.CartTotal.ToString("c")<br />
+                            @if (Model.CartHeaderDto.Discount > 0)
+                            {
+                                <span class="text-success">Descuento de Orden: @Model.CartHeaderDto.Discount.ToString("c")</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <div class="row">
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-success form-control">
+                                <span>Confirmar Orden</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

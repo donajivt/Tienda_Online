@@ -1,0 +1,93 @@
+﻿@{
+    ViewData["Title"] = "Lista de Órdenes";
+    Layout = "_Layout";
+}
+
+<h2>Lista de Órdenes</h2>
+
+<div class="mb-3">
+    <button class="btn btn-secondary filter-btn" data-status="">Todas</button>
+    <button class="btn btn-success filter-btn" data-status="approved">Aprobadas</button>
+    <button class="btn btn-warning filter-btn" data-status="readyforpickup">Listas para recoger</button>
+    <button class="btn btn-danger filter-btn" data-status="cancelled">Canceladas</button>
+</div>
+
+<table id="tblData" class="table table-striped table-bordered" style="width:100%">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Usuario</th>
+            <th>Fecha</th>
+            <th>Total</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            loadDataTable("");
+
+            // Filtros por estado
+            $(".filter-btn").on("click", function () {
+                let status = $(this).data("status");
+                $('#tblData').DataTable().destroy();
+                loadDataTable(status);
+            });
+        });
+
+        function loadDataTable(status) {
+            $('#tblData').DataTable({
+                processing: true,
+                serverSide: false,
+                ajax: {
+                    url: '/Order/GetAll',
+                    type: 'GET',
+                    data: { status: status },
+                    dataType: 'json',
+                    error: function(xhr, error, thrown) {
+                        console.error('Error al cargar datos:', error);
+                        alert('Error al cargar las órdenes. Ver consola para más detalles.');
+                    }
+                },
+                columns: [
+                    { data: "orderHeaderId", width: "10%" },
+                    { data: "name", width: "20%" },
+                    {
+                        data: "orderTime",
+                        render: function(data) {
+                            return new Date(data).toLocaleString();
+                        },
+                        width: "20%"
+                    },
+                    {
+                        data: "orderTotal",
+                        render: function(data) {
+                            return '$' + parseFloat(data).toFixed(2);
+                        },
+                        width: "15%"
+                    },
+                    { data: "status", width: "15%" },
+                    {
+                        data: "orderHeaderId",
+                        render: function(data) {
+                            return `<a class="btn btn-info" href="/Order/OrderDetail?orderId=${data}">Detalle</a>`;
+                        },
+                        width: "15%",
+                        orderable: false
+                    }
+                ],
+                language: {
+                    emptyTable: "No hay órdenes disponibles",
+                    info: "Mostrando _START_ a _END_ de _TOTAL_ órdenes",
+                    infoEmpty: "Mostrando 0 a 0 de 0 órdenes",
+                    loadingRecords: "Cargando...",
+                    zeroRecords: "No se encontraron órdenes"
+                }
+            });
+        }
+    </script>
+}
